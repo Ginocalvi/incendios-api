@@ -1,13 +1,3 @@
----
-title: Incendios Forestales API
-emoji: 🔥
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # Incendios forestales: del notebook al servicio
 
 Segundo proyecto del portafolio. El modelo de predicción de incendios del repo
@@ -16,8 +6,9 @@ convertido en un servicio web: una API que recibe los datos meteorológicos de u
 día y devuelve si lo clasifica como día con incendio, con la probabilidad, y una
 página para probarlo desde el navegador sin instalar nada.
 
-- **Demo pública:** _(se completa cuando el deploy esté arriba)_
-- **Documentación de la API:** `/docs` en el mismo host (Swagger UI generado por FastAPI).
+- **Demo pública:** <https://incendios-api.vercel.app> — se abre y se prueba sin instalar nada.
+- **Código:** <https://github.com/Ginocalvi/incendios-api>
+- **Documentación de la API:** <https://incendios-api.vercel.app/docs> (Swagger UI generado por FastAPI).
 
 ## Qué hace
 
@@ -70,7 +61,9 @@ app de `app/main.py`, así que no hay una versión aparte para el deploy, y
 `vercel.json` le indica a Vercel que empaquete también `app/`, `model/` y
 `static/` (el artefacto del modelo viaja dentro de la función).
 
-Pasos:
+Ya está deployado así: cada push a `main` de
+<https://github.com/Ginocalvi/incendios-api> redeploya solo. Para repetirlo desde
+cero:
 
 1. Importar el repo de GitHub en Vercel.
 2. Framework preset: **Other**. Root directory: la raíz del repo. Sin build command.
@@ -79,6 +72,9 @@ Pasos:
 
 No hace falta configurar variables de entorno. El plan Hobby es gratis y no pide
 tarjeta.
+
+La URL de producción es <https://incendios-api.vercel.app> y responde en 1 o 2
+segundos, sin arranque en frío largo.
 
 ## Cómo correrlo local con Docker
 
