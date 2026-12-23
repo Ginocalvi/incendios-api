@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>¿Hay riesgo de incendio? · modelo de incendios forestales</title>
+<style>
+  :root {
+    --verde: #2f6f4f;
+    --verde-oscuro: #235640;
+    --tinta: #1c2321;
+    --gris: #6b7772;
+    --borde: #dfe5e1;
+    --fondo: #f4f6f4;
+    --rojo: #b03a2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--tinta);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 56px; }
+  header h1 { font-size: 1.55rem; margin: 0 0 6px; }
+  header p { margin: 0; color: var(--gris); font-size: 0.95rem; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+  label span { font-weight: 400; color: var(--gris); }
+  input[type="number"] {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 0.95rem;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--tinta);
+  }
+  input[type="number"]:focus { outline: 2px solid #b9d3c4; border-color: var(--verde); }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+  button {
+    font: inherit;
+    border-radius: 9px;
+    padding: 10px 18px;
+    border: 1px solid var(--borde);
+    background: #fff;
+    color: var(--tinta);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--verde); }
+  button.primario {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primario:hover { background: var(--verde-oscuro); }
+  button:disabled { opacity: 0.6; cursor: progress; }
+  .resultado { display: none; margin-top: 20px; }
+  .resultado.visible { display: block; }
+  .veredicto { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .veredicto strong { font-size: 1.9rem; }
+  .fuego strong { color: var(--rojo); }
+  .sin-fuego strong { color: var(--verde); }
+  .barra {
+    height: 12px;
+    background: #e9eeea;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+  }
+  .barra > div { height: 100%; width: 0; background: var(--verde); transition: width 0.35s ease; }
+  .fuego .barra > div { background: var(--rojo); }
+  .detalle { font-size: 0.9rem; color: var(--gris); }
+  .error { color: var(--rojo); font-size: 0.92rem; }
+  .aviso {
+    font-size: 0.85rem;
+    color: var(--gris);
+    border-left: 3px solid var(--borde);
+    padding-left: 12px;
+    margin-top: 18px;
+  }
+  footer { margin-top: 22px; font-size: 0.85rem; color: var(--gris); }
+  footer a { color: var(--verde); }
+  code { background: #eef2ef; padding: 1px 5px; border-radius: 5px; font-size: 0.88em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>¿Hay riesgo de incendio?</h1>
+    <p>Modelo de random forest entrenado con el dataset Algerian Forest Fires (UCI 547). Cargá los datos del día y te dice si lo clasifica como día con incendio, con la probabilidad.</p>
+  </header>
+
+  <form class="card" id="form">
+    <div class="grid">
+      <div><label for="Temperature">Temperatura <span>(°C)</span></label><input type="number" step="any" id="Temperature" value="33" required /></div>
+      <div><label for="RH">Humedad relativa <span>(%)</span></label><input type="number" step="any" id="RH" value="45" required /></div>
+      <div><label for="Ws">Viento <span>(km/h)</span></label><input type="number" step="any" id="Ws" value="16" required /></div>
+      <div><label for="Rain">Lluvia <span>(mm)</span></label><input type="number" step="any" id="Rain" value="0" required /></div>
+      <div><label for="FFMC">FFMC</label><input type="number" step="any" id="FFMC" value="88.4" required /></div>
+      <div><label for="DMC">DMC</label><input type="number" step="any" id="DMC" value="40.1" required /></div>
+      <div><label for="DC">DC</label><input type="number" step="any" id="DC" value="180.2" required /></div>
+      <div><label for="ISI">ISI</label><input type="number" step="any" id="ISI" value="8.5" required /></div>
+      <div><label for="BUI">BUI</label><input type="number" step="any" id="BUI" value="42.3" required /></div>
+      <div><label for="FWI">FWI</label><input type="number" step="any" id="FWI" value="16.4" required /></div>
+    </div>
+
+    <div class="acciones">
+      <button type="submit" class="primario" id="enviar">Predecir</button>
+      <button type="button" id="preset-seco">Cargar un día seco y ventoso</button>
+      <button type="button" id="preset-humedo">Cargar un día húmedo</button>
+    </div>
+
+    <div class="resultado" id="resultado">
+      <div class="veredicto" id="veredicto"><strong id="texto"></strong><span class="detalle" id="prob"></span></div>
+      <div class="barra"><div id="barra"></div></div>
+      <p class="detalle" id="detalle"></p>
+      <p class="error" id="error" style="display:none"></p>
+    </div>
+  </form>
+
+  <p class="aviso">
+    <strong>Ojo con el número alto:</strong> las tres variables que más pesan (FFMC, ISI y FWI) son índices de peligro ya calculados, no clima crudo: el modelo está leyendo un resumen que alguien calculó antes. Es una demostración educativa con 244 días de dos regiones de Argelia, no un sistema operativo de alerta.
+  </p>
+
+  <footer>
+    La API está documentada en <a href="/docs">/docs</a> y responde en <code>POST /predict</code>. Código y explicación del entrenamiento en el repo.
+  </footer>
+</div>
+
+<script>
+const CAMPOS = ["Temperature", "RH", "Ws", "Rain", "FFMC", "DMC", "DC", "ISI", "BUI", "FWI"];
+
+const PRESETS = {
+  seco: { Temperature: 36, RH: 25, Ws: 20, Rain: 0, FFMC: 92.5, DMC: 120, DC: 400, ISI: 14, BUI: 110, FWI: 35 },
+  humedo: { Temperature: 22, RH: 85, Ws: 8, Rain: 12, FFMC: 45, DMC: 5, DC: 40, ISI: 1, BUI: 5, FWI: 0.5 }
+};
+
+function cargar(valores) {
+  for (const campo of CAMPOS) {
+    document.getElementById(campo).value = valores[campo];
+  }
+  document.getElementById("resultado").classList.remove("visible");
+}
+
+document.getElementById("preset-seco").addEventListener("click", () => cargar(PRESETS.seco));
+document.getElementById("preset-humedo").addEventListener("click", () => cargar(PRESETS.humedo));
+
+document.getElementById("form").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const boton = document.getElementById("enviar");
+  const caja = document.getElementById("resultado");
+  const errorEl = document.getElementById("error");
+  errorEl.style.display = "none";
+
+  const cuerpo = {};
+  for (const campo of CAMPOS) {
+    const valor = document.getElementById(campo).value;
+    if (valor === "") {
+      errorEl.textContent = "Falta completar " + campo + ".";
+      errorEl.style.display = "block";
+      caja.classList.add("visible");
+      return;
+    }
+    cuerpo[campo] = Number(valor);
+  }
+
+  boton.disabled = true;
+  boton.textContent = "Calculando...";
+  try {
+    const respuesta = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo)
+    });
+    const datos = await respuesta.json();
+    if (!respuesta.ok) {
+      const mensaje = (datos.detail && datos.detail[0] && datos.detail[0].msg) || "Revisá los valores cargados.";
+      throw new Error(mensaje);
+    }
+    const prob = datos.probabilidad_fuego;
+    const esFuego = datos.clase === 1;
+    caja.classList.add("visible");
+    caja.classList.toggle("fuego", esFuego);
+    caja.classList.toggle("sin-fuego", !esFuego);
+    document.getElementById("texto").textContent = esFuego ? "Día con incendio" : "Día sin incendio";
+    document.getElementById("prob").textContent = "probabilidad de incendio " + (prob * 100).toFixed(1).replace(".", ",") + " %";
+    document.getElementById("barra").style.width = (prob * 100).toFixed(1) + "%";
+    document.getElementById("detalle").textContent = "Umbral de decisión: " + datos.umbral + " · modelo: " + datos.modelo;
+  } catch (e) {
+    caja.classList.add("visible");
+    errorEl.textContent = "No se pudo predecir: " + e.message;
+    errorEl.style.display = "block";
+  } finally {
+    boton.disabled = false;
+    boton.textContent = "Predecir";
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{
+  "modelo": "RandomForestClassifier(n_estimators=500, random_state=42)",
+  "dataset": "Algerian Forest Fires (UCI 547)",
+  "registros_entrenamiento": 244,
+  "semilla": 42,
+  "features": [
+    "Temperature",
+    "RH",
+    "Ws",
+    "Rain",
+    "FFMC",
+    "DMC",
+    "DC",
+    "ISI",
+    "BUI",
+    "FWI"
+  ],
+  "features_internas": [
+    "temperature",
+    "rh",
+    "ws",
+    "rain",
+    "ffmc",
+    "dmc",
+    "dc",
+    "isi",
+    "bui",
+    "fwi"
+  ],
+  "umbral": 0.5,
+  "scikit_learn": "1.7.2",
+  "metricas": {
+    "holdout": {
+      "filas_test": 49,
+      "accuracy": 0.9592,
+      "f1_fuego": 0.9655,
+      "recall_fuego": 1.0,
+      "roc_auc": 1.0,
+      "matriz_confusion": [
+        [
+          19,
+          2
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "matriz_confusion_orden": [
+        "no fuego",
+        "fuego"
+      ],
+      "falsos_negativos": 0
+    },
+    "validacion_cruzada_5_folds": {
+      "accuracy": {
+        "media": 0.9846,
+        "desvio": 0.0205
+      },
+      "f1_fuego": {
+        "media": 0.9867,
+        "desvio": 0.0176
+      },
+      "recall_fuego": {
+        "media": 0.9909,
+        "desvio": 0.0182
+      },
+      "roc_auc": {
+        "media": 0.9973,
+        "desvio": 0.0053
+      }
+    }
+  },
+  "importancia_variables": [
+    {
+      "variable": "FFMC",
+      "importancia": 0.3277
+    },
+    {
+      "variable": "ISI",
+      "importancia": 0.273
+    },
+    {
+      "variable": "FWI",
+      "importancia": 0.187
+    },
+    {
+      "variable": "DMC",
+      "importancia": 0.0574
+    },
+    {
+      "variable": "BUI",
+      "importancia": 0.0563
+    },
+    {
+      "variable": "DC",
+      "importancia": 0.0541
+    },
+    {
+      "variable": "Rain",
+      "importancia": 0.0264
+    },
+    {
+      "variable": "RH",
+      "importancia": 0.0076
+    },
+    {
+      "variable": "Temperature",
+      "importancia": 0.0072
+    },
+    {
+      "variable": "Ws",
+      "importancia": 0.0032
+    }
+  ],
+  "aviso": "Las tres variables de mayor peso (FFMC, ISI y FWI) son índices de peligro ya calculados, no clima crudo: el modelo lee un resumen previo. Es una demostración educativa, no un sistema operativo de alerta."
+}

@@ -1,0 +1,11 @@
+# Versiones fijas: el artefacto model/incendios_rf.joblib se generó con scikit-learn 1.7.2.
+# Si se cambia esa versión, hay que reentrenar con src/train_model.py.
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+scikit-learn==1.7.2
+numpy==2.2.6
+pandas==2.3.3
+joblib==1.6.0
+# Solo para los tests
+pytest==9.2.0
+httpx==0.29.0

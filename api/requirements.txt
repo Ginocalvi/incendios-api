@@ -1,0 +1,6 @@
+# Dependencias que se instalan en la función de Vercel.
+# Son solo las de ejecución: sin pytest ni uvicorn, que Vercel no usa.
+fastapi==0.162.5
+scikit-learn==1.7.2
+numpy==2.2.6
+joblib==1.6.0
